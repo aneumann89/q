@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- The page holds no data. The questions arrive encrypted after the # of the link (browsers do not send that part to
+     the server) and are opened only here, on the phone. Nothing may be loaded from or sent to any site. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>שאלון יומי</title>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1620);--ink:light-dark(#14202b,#eaf1f7);--soft:light-dark(#4d5d6b,#a9bac8);
+--line:light-dark(#c9d5df,#2d4051);--tile:light-dark(#edf4fa,#162534);--press:light-dark(#d8e8f5,#1f3549);
+--head:light-dark(#0f4c7d,#0b3352);--on:#ffffff;--onsoft:#c6dcee;--act:light-dark(#0f5c99,#6bb6ee);--acton:light-dark(#ffffff,#08202f);
+--now:#ffcf4a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+.in{width:100%;max-width:640px;margin-inline:auto;padding-inline:18px}
+.head{background:var(--head);color:var(--on);padding-block:14px 12px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.top b{font-size:18px;font-weight:700}.top span{color:var(--onsoft);font-size:15px}
+#axis{display:flex;height:34px;margin-top:12px;align-items:flex-end}
+#axis i{display:block;height:22px;background:#7fb3da;border-inline-start:1px solid var(--head)}
+#axis .gap{background:none}
+#axis .open{background:repeating-linear-gradient(135deg,#7fb3da 0 2px,transparent 2px 6px);outline:1px solid #7fb3da;outline-offset:-1px}
+#axis .off{background:none;outline:1px solid #5b8db4;outline-offset:-1px}
+#axis .now{height:34px;background:var(--now);min-width:4px}
+.hours{display:flex;justify-content:space-between;font-size:13px;color:var(--onsoft);margin-top:4px}
+main{flex:1;padding-block:20px 24px}
+.stage{margin:0 0 6px;color:var(--soft);font-size:14px}
+h1{font-size:22px;line-height:1.35;margin:0 0 12px;font-weight:700;text-wrap:pretty;overflow-wrap:anywhere;outline:0}
+.info{margin:0 0 16px;padding:0;list-style:none;color:var(--soft);font-size:15px;overflow-wrap:anywhere}
+.info li{padding-block:2px}
+button,select{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,label:focus-within{outline:3px solid var(--now);outline-offset:2px}
+.opt{display:block;width:100%;min-height:56px;text-align:start;background:var(--tile);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px;color:inherit;text-decoration:none;overflow-wrap:anywhere}
+.opt:active{background:var(--press)}
+.opt b{display:block;font-weight:600;font-size:17px;line-height:1.35}.opt small{display:block;color:var(--soft);font-size:14px;line-height:1.4}
+.opt.plain{background:none}
+.opt.main{background:var(--act);border-color:var(--act);color:var(--acton);text-align:center}
+.opt.main b{padding-block:4px}.opt[aria-disabled=true]{opacity:.5;pointer-events:none}
+.desc{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 16px;font-size:15px}
+.desc select,.desc input{flex:1 1 180px;background:var(--bg);border:1px solid var(--soft);border-radius:8px;min-height:48px;padding:0 10px;font-size:16px}
+.desc input{flex-basis:100%}
+.tick{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--tile);margin-bottom:10px;cursor:pointer}
+.tick input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--act)}
+.tick b{font-weight:600;display:block}.tick small{color:var(--soft);font-size:14px}
+.num{display:flex;direction:ltr;align-items:center;gap:8px;margin-bottom:14px}
+.num input{width:10ch;text-align:center}.num input+span+input{width:7ch}
+input[type=text],textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--soft);border-radius:8px;padding:10px 12px;min-height:48px}
+#code{width:100%;direction:ltr;text-align:center;font-size:18px;letter-spacing:.04em;margin-bottom:14px}
+textarea{width:100%;resize:vertical;display:block;margin-top:8px}
+nav{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-block:10px}
+nav .in{display:flex;gap:10px}
+nav button,.txt{min-height:48px;background:none;border:1px solid var(--line);border-radius:10px;padding:0 16px;flex:1}
+nav button:disabled{opacity:.45;cursor:default}
+.err{color:light-dark(#a3231b,#ff9d94);font-size:15px;margin:0 0 10px}
+.sum{display:flex;align-items:baseline;gap:10px;margin:0 0 6px}.sum strong{font-size:52px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.row{border-top:1px solid var(--line);padding-block:14px}
+.row div{display:flex;justify-content:space-between;gap:14px}
+.row h2{font-size:17px;line-height:1.35;margin:0;font-weight:700;overflow-wrap:anywhere}.row .h{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row p{margin:4px 0 0;overflow-wrap:anywhere}.row .no{color:var(--soft);font-size:14px}
+.txt{flex:none;min-height:44px;padding:0 14px;margin-top:8px;color:var(--act);font-size:15px}
+h3{font-size:16px;margin:22px 0 6px}
+.note{background:var(--tile);border-radius:10px;padding:12px 14px;margin:0 0 14px}
+.note p{margin:0}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(640px,100%);max-width:none;height:min(560px,88%);max-height:none;margin:auto auto 0;border-radius:16px 16px 0 0}
+dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgb(5 15 25/.6)}
+.find{display:flex;gap:10px;padding:16px 18px 10px}.find input{flex:1}.find button{background:none;border:0;min-width:56px;min-height:48px;color:var(--act)}
+#found{overflow-y:auto;padding:0 18px 18px;flex:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="head"><div class="in">
+<div class="top"><b id="day">שאלון יומי</b><span id="count"></span></div>
+<div id="when" hidden><div id="axis" role="img" aria-label="ציר הזמן של היום"></div>
+<div class="hours"><span id="from"></span><span id="nowtime"></span><span id="till"></span></div></div>
+</div></div>
+<main><div class="in" id="page"></div></main>
+<nav id="bar" hidden><div class="in"><button id="back" type="button">חזרה</button><button id="skip" type="button">דילוג, אענה בסוף</button></div></nav>
+<dialog id="sheet" aria-label="בחירת לקוח או תיק אחר">
+<div class="find"><input type="text" id="search" placeholder="חיפוש לקוח או תיק" aria-label="חיפוש לקוח או תיק" autocomplete="off"><button type="button" id="shut">סגירה</button></div>
+<div id="found"></div>
+</dialog>
+<script>
+"use strict";
+{
+const GAPS = ["פגישה / שיחה", "ישיבה פנימית", "פגישה עם הלקוח", "שיחת טלפון", "דיון בבית משפט", "הכנה לדיון", "עיון במסמכים"];
+const STAGE = {gap: "זמן ללא עבודה על המחשב", read: "זמן ללא עבודה על המחשב", merge: "שמות לקוחות שנראים כפולים", assign: "עבודה שלא שויכה",
+  ask: "גלישה באמצע עבודה", near: "פריטים קצרים", rest: "פריטים קצרים", nb: "פריטים שסומנו לא לחיוב", confirm: "פריטים שסומנו לא לחיוב"};
+const $ = id => document.getElementById(id), page = $("page");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const memory = {};
+const store = {
+  get(k) { try { return localStorage.getItem(k) ?? memory[k] ?? null; } catch (e) { return memory[k] ?? null; } },
+  set(k, v) { memory[k] = v; try { localStorage.setItem(k, v); } catch (e) { /* private browsing: kept until the page closes */ } },
+  clean(keep) { try { for (const k of Object.keys(localStorage)) if (k.startsWith("tt-a-") && k !== keep) localStorage.removeItem(k); } catch (e) { /* nothing to clean */ } }
+};
+
+// ---- encryption: AES-GCM of the browser, the same key as in phone.py
+const bytes = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+const text64 = u => btoa(Array.from(u, b => String.fromCharCode(b)).join("")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const utf = s => new TextEncoder().encode(s);
+const cleanCode = s => s.toUpperCase().replace(/[^A-Z0-9]/g, "");
+const pipe = async (u, how) => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(how)).arrayBuffer());
+async function keyOf(code) {
+  const hash = await crypto.subtle.digest("SHA-256", utf("TikTak phone|" + cleanCode(code)));
+  return crypto.subtle.importKey("raw", hash, "AES-GCM", false, ["encrypt", "decrypt"]);
+}
+async function open_(blob, code) {
+  const u = bytes(blob);
+  const packed = await crypto.subtle.decrypt({name: "AES-GCM", iv: u.slice(0, 12), additionalData: utf("TikTak questions 1")}, await keyOf(code), u.slice(12));
+  return JSON.parse(new TextDecoder().decode(await pipe(new Uint8Array(packed), new DecompressionStream("deflate-raw"))));
+}
+async function seal(data, code) {
+  const packed = await pipe(utf(JSON.stringify(data)), new CompressionStream("deflate-raw"));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const out = new Uint8Array(await crypto.subtle.encrypt({name: "AES-GCM", iv, additionalData: utf("TikTak answers 1")}, await keyOf(code), packed));
+  const all = new Uint8Array(12 + out.length); all.set(iv); all.set(out, 12);
+  return text64(all);
+}
+
+// ---- state: P = the questions as they came, st = the answers (by the numbers phone.py expects)
+let P = null, st = null, editing = -1, draft = {};
+const fresh = () => ({a: {}, g: {}, m: {}, k: {}, e: {}, x: [], h: [], z: [], sent: false});
+const nameOf = i => i < P.n.length ? P.n[i][0] : st.x[i - P.n.length];
+const alias = i => { for (let n = 0; n < 9; n++) { const q = P.q.findIndex((q, k) => q.t === "merge" && ("xy".includes(st.a[k] || "-")) && q.p[st.a[k] === "x" ? 1 : 0] === i); if (q < 0) return i; i = P.q[q].p[st.a[q] === "x" ? 0 : 1]; } return i; };
+const numberOf = i => (P.n[i] || [])[1] || (i in st.m ? st.m[i] || "-" : "");
+const minutes = s => s < 60 ? s + " שניות" : s < 90 ? "דקה" : Math.round(s / 60) + " דקות";
+
+function targetOf(i, code) {
+  const q = P.q[i];
+  if (typeof code === "number") return code;
+  if (code !== "b" && code !== "a") return -1;
+  const to = (q.o.find(o => o[0] === code) || [])[3];
+  if (to !== undefined) return to;
+  return q.f !== undefined && typeof st.a[q.f] === "number" ? st.a[q.f] : -1;
+}
+// seconds and texts of every matter, by the answers so far
+function totals() {
+  const out = new Map();
+  const add = (i, sec, label, state = 0) => {
+    i = alias(i);
+    const r = out.get(i) || {i, sec: 0, parts: [], state: 0};
+    r.sec += sec; r.state = Math.max(r.state, state);
+    for (const p of (label || "").split("; ")) if (p && !r.parts.includes(p)) r.parts.push(p);
+    out.set(i, r);
+  };
+  P.n.forEach((n, i) => { if (n[2]) add(i, n[2], n[3], n[4] || 0); });
+  P.q.forEach((q, i) => {
+    const a = st.a[i];
+    if (a === undefined) return;
+    if (a === "s") (q.m || []).forEach((m, j) => { const b = st.a[i + "." + j]; if (typeof b === "number") add(b, m[1], m[2]); });
+    else { const to = targetOf(i, a); if (to >= 0) add(to, q.s || 0, q.t === "gap" ? st.g[i] || GAPS[0] : q.l); }
+  });
+  return [...out.values()];
+}
+const isSmall = r => P.s > 0 && r.sec < P.s * 60;
+const smallOnes = () => totals().filter(r => isSmall(r) && r.state === 0);
+const hoursOf = sec => { const u = sec / 60 / P.u; return (P.r ? Math.ceil(u - 1e-9) : Math.floor(u + .5)) * P.u / 60; };
+function report() {
+  return totals().filter(r => !isSmall(r) || r.state === 1 || (r.state === 0 && st.k[r.i])).map(r => ({...r, h: hoursOf(r.sec),
+    d: st.e[r.i] || r.parts.join("; ") || "טיפול בתיק"})).filter(r => r.h > 0).sort((x, y) => y.sec - x.sec);
+}
+function steps() {
+  const out = [];
+  P.q.forEach((q, i) => {
+    out.push({id: "" + i, i, q});
+    if (st.a[i] === "s") (q.m || []).forEach((m, j) => out.push({id: i + "." + j, i, j, q}));
+  });
+  if (smallOnes().length) out.push({id: "k"});
+  for (const r of report()) if (!(P.n[r.i] || [])[1]) out.push({id: "m" + r.i, name: r.i});
+  return out;
+}
+const done = s => s.id === "k" ? smallOnes().every(r => r.i in st.k) : s.id[0] === "m" ? s.name in st.m : s.id in st.a;
+const waiting = () => steps().filter(s => !done(s));
+const current = () => waiting().find(s => !st.z.includes(s.id));
+const save = () => store.set("tt-a-" + P.i, JSON.stringify(st));
+
+function mark(id) { st.h = st.h.filter(x => x !== id).concat(id); st.z = st.z.filter(x => x !== id); draft = {}; draw(true); }
+function give(s, code) {
+  st.a[s.id] = code;
+  if (s.q.t === "gap") { const d = (draft.d ?? st.g[s.i] ?? "").trim(); if (typeof code === "number" && d && d !== GAPS[0]) st.g[s.i] = d; else delete st.g[s.i]; }
+  mark(s.id);
+}
+function forget(id) {
+  st.z = st.z.filter(x => x !== id); st.h = st.h.filter(x => x !== id);
+  if (id === "k") st.k = {};
+  else if (id[0] === "m") delete st.m[id.slice(1)];
+  else { delete st.a[id]; if (!id.includes(".")) for (const k of Object.keys(st.a)) if (k.startsWith(id + ".")) { delete st.a[k]; st.h = st.h.filter(x => x !== k); } }
+}
+
+// ---- drawing
+const clock = m => String(Math.floor(m / 60) % 24).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+function drawAxis(s) {
+  const [start, slots] = P.x;
+  $("when").hidden = !slots;
+  if (!slots) return;
+  const cls = c => {
+    if (c === ".") return "gap";
+    if (c === "+") return "";
+    if (c === "-") return "off";
+    const i = c.charCodeAt(0) - 65, a = st.a[i];
+    if (s && s.q && s.i === i) return "now";
+    return a === undefined ? "open" : a === "n" || a === "o" ? "off" : "";
+  };
+  $("axis").innerHTML = (slots.match(/(.)\1*/g) || []).map(run => `<i class="${cls(run[0])}" style="width:${run.length / slots.length * 100}%"></i>`).join("");
+  $("from").textContent = clock(start); $("till").textContent = clock(start + slots.length * 5);
+  $("nowtime").textContent = s && s.q && s.q.w ? s.q.w : "";
+}
+const optHtml = (code, title, why, kind) => `<button type="button" class="opt ${kind || ""}" data-c="${esc(code)}"><b>${esc(title)}</b>${why ? `<small>${esc(why)}</small>` : ""}</button>`;
+
+function drawQuestion(s) {
+  const q = s.q, member = s.j !== undefined ? q.m[s.j] : null;
+  const info = member ? [minutes(member[1])] : (q.i || "").split(/\n|  ·  /).map(l => l.replace(/^[•\s]+/, "").trim()).filter(Boolean);
+  if (q.w && q.t !== "gap") info.unshift("בשעה " + q.w);
+  let body = `<p class="stage">${STAGE[q.t] || ""}</p><h1 tabindex="-1">${esc(member ? "«" + member[0] + "»" : q.q)}</h1>` +
+    (info.length ? `<ul class="info">${info.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : "");
+  if (q.t === "gap") {
+    const d = draft.d ?? GAPS[0], own = draft.own || !GAPS.includes(d);
+    body += `<label class="desc"><span>מה ייכתב בדוח</span><select id="desc">${GAPS.map(x => `<option ${!own && x === d ? "selected" : ""}>${esc(x)}</option>`).join("")}<option value="" ${own ? "selected" : ""}>טקסט אחר</option></select>` +
+      `<input type="text" id="own" maxlength="120" aria-label="מה ייכתב בדוח" value="${own ? esc(d) : ""}" ${own ? "" : "hidden"}></label>`;
+  }
+  for (const [code, title, why] of q.o) {
+    if (member && code === "s") continue;
+    body += optHtml(code, title || nameOf(code), why, "nps".includes(code) || (q.t === "merge" && code !== "m") ? "plain" : "");
+  }
+  if (q.t !== "merge") body += `<button type="button" class="opt plain" id="other"><b>לקוח או תיק אחר</b></button>`;
+  page.innerHTML = body;
+  page.querySelectorAll("[data-c]").forEach(b => b.onclick = () => {
+    const c = b.dataset.c;
+    if (q.t === "merge" && "xy".includes(c) && !b.dataset.sure) {       // joining two clients is heavy: a second tap confirms
+      b.dataset.sure = 1; b.querySelector("b").textContent = "לחיצה נוספת מאשרת: " + b.querySelector("b").textContent; return;
+    }
+    give(s, /^\d+$/.test(c) ? +c : c);
+  });
+  if ($("other")) $("other").onclick = () => { $("search").value = ""; list(); $("sheet").showModal(); };
+  if ($("desc")) {
+    $("desc").onchange = () => { draft.own = !$("desc").value; draft.d = $("desc").value; $("own").hidden = !draft.own; if (draft.own) { $("own").value = ""; $("own").focus(); } };
+    $("own").oninput = () => { draft.d = $("own").value; };
+  }
+}
+function drawSmall() {
+  const rows = smallOnes(), on = draft.k || [];
+  page.innerHTML = `<p class="stage">תיקים עם מעט עבודה היום</p>
+    <h1 tabindex="-1">${rows.length === 1 ? "תיק אחד שעבדת עליו" : rows.length + " תיקים שעבדת עליהם"} היום פחות מ-${P.s} דקות. לחייב?</h1>
+    <ul class="info"><li>מה שמסומן יעוגל לפי יחידת החיוב. מה שלא מסומן לא ייכנס לדוח של היום.</li></ul>` +
+    rows.map(r => `<label class="tick"><input type="checkbox" value="${r.i}" ${on.includes(r.i) ? "checked" : ""}><span><b>${esc(nameOf(r.i))}</b><small>${minutes(r.sec)}${r.parts.length ? ": " + esc(r.parts.join("; ")) : ""}</small></span></label>`).join("") +
+    `<button type="button" class="opt main" id="ok"></button>`;
+  const picked = () => [...page.querySelectorAll(".tick input:checked")].map(i => +i.value);
+  const label = () => { const n = picked().length; $("ok").innerHTML = `<b>${!n ? "לא לחייב אף אחד" : n === 1 ? "לחייב תיק אחד" : "לחייב " + n + " תיקים"}</b>`; };
+  page.querySelectorAll(".tick input").forEach(i => i.onchange = () => { draft.k = picked(); label(); });
+  label();
+  $("ok").onclick = () => { const p = picked(); for (const r of rows) st.k[r.i] = p.includes(r.i) ? 1 : 0; mark("k"); };
+}
+function drawNumber(s) {
+  page.innerHTML = `<p class="stage">מספרי תיק לחיוב</p><h1 tabindex="-1">מה מספר התיק לחיוב של «${esc(nameOf(s.name))}»?</h1>
+    <ul class="info"><li>שאלה חד-פעמית. מכאן והלאה המספר יופיע לבד.</li></ul>
+    <div class="num"><input type="text" inputmode="numeric" id="n1" maxlength="6" placeholder="12345" aria-label="מספר התיק"><span>/</span><input type="text" inputmode="numeric" id="n2" maxlength="3" placeholder="6" aria-label="מספר משנה"></div>
+    <p class="err" id="err" hidden>חסר מספר. לפני הקו 4 עד 6 ספרות, ואחריו עד 3 ספרות. למשל 12345/6.</p>
+    <button type="button" class="opt main" id="ok"><b>שמירה</b></button><button type="button" class="opt plain" id="none"><b>אין מספר תיק ללקוח הזה</b></button>`;
+  for (const id of ["n1", "n2"]) $(id).oninput = () => { $(id).value = $(id).value.replace(/\D/g, ""); };
+  $("ok").onclick = () => {
+    if (/^\d{4,6}$/.test($("n1").value) && /^\d{1,3}$/.test($("n2").value)) { st.m[s.name] = $("n1").value + "/" + $("n2").value; mark(s.id); }
+    else $("err").hidden = false;
+  };
+  $("none").onclick = () => { st.m[s.name] = ""; mark(s.id); };
+}
+function list() {
+  const s = current(), text = $("search").value.trim().replace(/\s+/g, " ");
+  const all = P.n.map((n, i) => [i, n[0], numberOf(i)]).concat(st.x.map((n, k) => [P.n.length + k, n, ""]));
+  const hits = all.filter(([, n, no]) => text.split(" ").every(w => (n + " " + no).includes(w))).slice(0, 60);
+  $("found").innerHTML = hits.map(([i, n, no]) => `<button type="button" class="opt" data-n="${i}"><b>${esc(n)}</b>${no && no !== "-" ? `<small><bdi>${esc(no)}</bdi></small>` : ""}</button>`).join("") +
+    (text && !all.some(x => x[1] === text) ? `<button type="button" class="opt plain" id="add"><b>לקוח חדש: ${esc(text)}</b></button>` : "");
+  const pick = i => { $("sheet").close(); give(s, i); };
+  $("found").querySelectorAll("[data-n]").forEach(b => b.onclick = () => pick(+b.dataset.n));
+  if ($("add")) $("add").onclick = () => { st.x.push(text); pick(P.n.length + st.x.length - 1); };
+}
+
+function keep() {
+  if (editing >= 0 && $("edit")) {
+    const text = $("edit").value.trim().replace(/\s+/g, " "), row = report().find(r => r.i === editing);
+    if (!text) delete st.e[editing]; else if (row && text !== row.d) st.e[editing] = text;
+  }
+  editing = -1; draft = {};
+}
+function drawSummary() {
+  const rows = report(), more = P.more || 0, left = waiting().length, sum = rows.reduce((x, r) => x + r.h, 0);
+  const out = P.q.map((q, i) => st.a[i] === "n" ? `${(q.q || "").slice(0, 90)}` : "").filter(Boolean)
+    .concat(smallOnes().filter(r => st.k[r.i] === 0).map(r => `${nameOf(r.i)} (${minutes(r.sec)})`));
+  page.innerHTML = `<h1 tabindex="-1">${left || more ? "כמעט סיימנו" : "הדוח של היום מוכן"}</h1><p class="sum"><strong>${+sum.toFixed(2)}</strong> שעות לחיוב</p>` +
+    (left ? `<div class="note"><p>${left === 1 ? "נשארה שאלה אחת" : "נשארו " + left + " שאלות"} בלי תשובה. אפשר לענות עכשיו, או להשאיר למחשב.</p><button type="button" class="txt" id="again">חזרה לשאלות שנשארו</button></div>` : "") +
+    (more ? `<div class="note"><p>${more === 1 ? "יש עוד שאלה אחת שלא נכנסה לקישור הזה" : "יש עוד " + more + " שאלות שלא נכנסו לקישור הזה"}. אחרי השליחה יגיע מייל עם קישור נוסף.</p></div>` : "") +
+    rows.map(r => `<section class="row"><div><h2>${esc(nameOf(r.i))}</h2><span class="h">${+r.h.toFixed(2)}</span></div>
+      <p class="no">${numberOf(r.i) && numberOf(r.i) !== "-" ? `תיק לחיוב <bdi>${esc(numberOf(r.i))}</bdi>` : "ללא מספר תיק"}</p>` +
+      (editing === r.i ? `<textarea id="edit" rows="3" maxlength="400" aria-label="תיאור העבודה">${esc(r.d)}</textarea><button type="button" class="txt" id="keep">שמירת התיאור</button>`
+        : `<p>${esc(r.d)}</p><button type="button" class="txt" data-e="${r.i}">תיקון התיאור</button>`) + `</section>`).join("") +
+    (out.length ? `<h3>לא ייכנס לדוח</h3><ul class="info">${out.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "") +
+    `<a class="opt main" id="send" aria-disabled="true" style="margin-top:18px"><b>שליחת התשובות</b></a>`;
+  page.querySelectorAll("[data-e]").forEach(b => b.onclick = () => { keep(); editing = +b.dataset.e; draw(); $("edit").focus(); });
+  if ($("edit")) $("edit").onblur = () => { const i = editing; keep(); editing = i; save(); mail(); };
+  if ($("keep")) $("keep").onclick = () => { keep(); draw(); };
+  if ($("again")) $("again").onclick = () => { keep(); st.z = []; draw(true); };
+  $("send").onclick = () => setTimeout(() => { st.sent = true; draw(true); }, 700);
+  mail();
+}
+// the reply is prepared in advance, so the tap itself opens the mail (phones block a mail that opens later)
+let turn = 0, body = "";
+const subject = () => "TikTak " + P.d;                                     // TikTak reads only mails with exactly this subject
+async function mail() {
+  const mine = ++turn, only = (from, ids) => Object.fromEntries(Object.entries(from).filter(([k]) => ids.has(+k)));
+  const billed = new Set(report().map(r => r.i));
+  const data = {i: P.i, d: P.d, t: Math.floor(Date.now() / 1000), a: st.a, g: st.g, m: only(st.m, billed), k: only(st.k, new Set(smallOnes().map(r => r.i))), e: only(st.e, billed), x: st.x};
+  const sealed = await seal(data, store.get("tt-code"));
+  if (mine !== turn) return;
+  body = `התשובות לשאלון היומי. צריך רק לשלוח, בלי לשנות.\n\nTT1.${sealed}.TT1`;
+  const href = `mailto:${encodeURIComponent(P.to || "").replace(/%40/g, "@")}?subject=${encodeURIComponent(subject())}&body=${encodeURIComponent(body.replace(/\n/g, "\r\n"))}`;
+  for (const a of page.querySelectorAll("#send,#retry")) { a.href = href; a.removeAttribute("aria-disabled"); }
+}
+function drawSent() {
+  page.innerHTML = `<h1 tabindex="-1">נפתח מייל מוכן. נשאר רק ללחוץ «שלח»</h1>
+    <ul class="info"><li>המייל מוצפן, ולכן הוא נראה כמו אותיות אקראיות.</li><li>${P.i.startsWith("try-") ? "זה ניסיון: אחרי שהוא יגיע, TikTak יאשר לך במייל שהכול עובד." : "אחרי שהוא יגיע, TikTak במחשב יכין את האקסל של היום."}</li></ul>
+    <a class="opt" id="retry" aria-disabled="true"><b>פתיחת המייל שוב</b></a>
+    <button type="button" class="opt plain" id="copy"><b>המייל לא נפתח? העתקת התשובות</b><small>אחר כך מדביקים במייל חדש אל עצמך. בנושא כותבים <bdi>${subject()}</bdi></small></button>
+    <button type="button" class="opt plain" id="look"><b>חזרה לדוח, לתיקון</b></button>`;
+  $("copy").onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(body); } catch (e) { ok = false; } $("copy").querySelector("b").textContent = ok ? "הועתק" : "ההעתקה נחסמה בטלפון"; };
+  $("look").onclick = () => { st.sent = false; draw(true); };
+  mail();
+}
+function draw(moved) {
+  const s = st.sent ? null : current(), all = steps();
+  drawAxis(s);
+  $("count").textContent = s ? `שאלה ${Math.min(all.length, all.filter(x => done(x) || st.z.includes(x.id)).length + 1)} מתוך ${all.length}` : "";
+  $("bar").hidden = st.sent; $("skip").hidden = !s; $("back").disabled = !st.h.length;
+  if (st.sent) drawSent(); else if (!s) drawSummary(); else if (s.id === "k") drawSmall(); else if (s.q) drawQuestion(s); else drawNumber(s);
+  if (moved) { scrollTo(0, 0); page.querySelector("h1").focus({preventScroll: true}); }
+  save();
+}
+$("back").onclick = () => { keep(); const id = st.h[st.h.length - 1]; if (id !== undefined) forget(id); st.sent = false; draw(true); };
+$("skip").onclick = () => { const s = current(); if (s) { st.z.push(s.id); st.h = st.h.filter(x => x !== s.id).concat(s.id); draft = {}; draw(true); } };
+$("search").oninput = list;
+$("shut").onclick = () => $("sheet").close();
+
+// ---- start
+function message(title, lines) {
+  $("bar").hidden = $("when").hidden = true; $("count").textContent = "";
+  page.innerHTML = `<h1 tabindex="-1">${esc(title)}</h1><ul class="info">${lines.map(l => `<li>${esc(l)}</li>`).join("")}</ul>`;
+}
+function askCode(blob, wrong) {
+  message("חיבור הטלפון, פעם אחת", ["מקלידים את הקוד שמופיע ב-TikTak במחשב.", "הקוד נשמר בטלפון הזה בלבד. בלעדיו אי אפשר לקרוא את השאלות."]);
+  page.insertAdjacentHTML("beforeend", `<p class="err" id="err" ${wrong ? "" : "hidden"}>${wrong ? "הקוד ששמור בטלפון לא מתאים לקישור הזה. צריך להקליד את הקוד הנוכחי." : ""}</p>
+    <input type="text" id="code" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKMN-PQRS-TVWX" aria-label="הקוד מהמחשב">
+    <button type="button" class="opt main" id="ok"><b>חיבור</b></button>`);
+  $("code").oninput = () => { const c = cleanCode($("code").value).slice(0, 20); $("code").value = (c.match(/.{1,4}/g) || []).join("-"); };
+  $("ok").onclick = async () => {
+    const code = cleanCode($("code").value), bad = t => { $("err").textContent = t; $("err").hidden = false; };
+    if (code.length !== 20) return bad("בקוד יש 20 תווים, בחמש קבוצות של ארבעה.");
+    let packet;
+    try { packet = await open_(blob, code); } catch (e) { return bad("הקוד לא מתאים. כדאי לבדוק אותו שוב מול המחשב."); }
+    store.set("tt-code", code); begin(packet);
+  };
+}
+function begin(packet) {
+  if (packet.v !== 1) return message("העמוד לא מתאים לגרסה של TikTak", ["צריך לעדכן את העמוד או את התוכנה."]);
+  P = packet; editing = -1; draft = {};
+  let old = null;
+  try { old = JSON.parse(store.get("tt-a-" + P.i)); } catch (e) { old = null; }
+  st = Object.assign(fresh(), old || {});
+  store.clean("tt-a-" + P.i);
+  const [y, m, d] = P.d.split("-").map(Number);
+  $("day").textContent = "יום " + ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"][new Date(y, m - 1, d).getDay()] + ", " + d + "/" + m + "/" + y;
+  draw();
+}
+async function start() {
+  if (!(window.crypto && crypto.subtle && window.DecompressionStream && window.CompressionStream))
+    return message("הדפדפן בטלפון ישן מדי", ["צריך לעדכן את מערכת הטלפון, או לפתוח את הקישור ב-Chrome או ב-Safari מעודכנים."]);
+  const cut = location.hash.length > 40 && !location.hash.endsWith(".e");
+  if (cut) return message("הקישור נקטע בדרך", ["תוכנת המייל קיצרה את הקישור, ולכן אי אפשר לפתוח את השאלון.", "אם יש במייל קישור נוסף, כדאי לנסות אותו. אפשר גם לענות במחשב."]);
+  let blob = location.hash.slice(1).replace(/\.e$/, "");
+  if (/^[\w-]{40,}$/.test(blob)) {
+    store.set("tt-last", blob);                                          // still encrypted: lets a refresh reopen the day
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* the link stays in the address bar */ }
+  } else blob = store.get("tt-last");
+  if (!blob) return message("אין כאן שאלון", ["נכנסים לעמוד הזה מהקישור שבמייל היומי של TikTak.", "העמוד עצמו ריק, ולא שמור בו שום מידע."]);
+  const code = store.get("tt-code");
+  if (!code) return askCode(blob, false);
+  let packet;
+  try { packet = await open_(blob, code); } catch (e) { return askCode(blob, true); }
+  begin(packet);
+}
+addEventListener("hashchange", () => { if (location.hash.length > 40) start(); });
+start();
+}
+</script>
+</body>
+</html>
